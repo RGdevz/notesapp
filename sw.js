@@ -10,19 +10,19 @@ const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
-    .open(CACHE)
-    // One missing file (e.g. a host without ./index.html) must not stop installation
-    .then((cache) => Promise.allSettled(SHELL.map((url) => cache.add(new Request(url, { cache: 'reload' })))))
-    .then(() => self.skipWaiting())
+      .open(CACHE)
+      // One missing file (e.g. a host without ./index.html) must not stop installation
+      .then((cache) => Promise.allSettled(SHELL.map((url) => cache.add(new Request(url, { cache: 'reload' })))))
+      .then(() => self.skipWaiting())
   )
 })
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-  caches
-    .keys()
-    .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
-    .then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
   )
 })
 
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(networkFirst(request))
 })
 
-   async function networkFirst(request) {
+async function networkFirst(request) {
   const cache = await caches.open(CACHE)
   try {
     const response = await fetch(request)
@@ -49,10 +49,10 @@ self.addEventListener('fetch', (event) => {
     }
     // Any page of the app falls back to the cached app file
     if (request.mode === 'navigate') {
-   const shell = (await cache.match('./index.html')) || (await cache.match('./'))
-   if (shell) {
-     return shell
-   }
+      const shell = (await cache.match('./index.html')) || (await cache.match('./'))
+      if (shell) {
+        return shell
+      }
     }
     throw error
   }
